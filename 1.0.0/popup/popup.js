@@ -1,42 +1,97 @@
 document.addEventListener('DOMContentLoaded', () => {
-	// DOM элементы
-	// Welcome page link in background.js
-	// Uninstal link not supported in manifest v3
-	const urlStorePage = 'https://google.com';
-	const urlFeedback = 'https://ya.ru';
 
-	const shadeFilterColor = '#141418';
-	const blueLightFilterColor = '#FF9E2D';
+	// ======= DOM elements =======
 
+	// Screenfilters
+	const screenFilterButton = document.querySelector('#screenFiltersButton');
+
+		// Shade filter
+	const screenFilterShadeButton = document.querySelector('#screenFilterShadeButton');
+
+		// Bluelight filter
+	const screenFilterBlueLightButton = document.querySelector('#screenFilterBlueLightButton');
+
+		// Color filter
+	const screenFilterColorButton = document.querySelector('#screenFilterColorButton');
+	const colorButtonList = document.querySelectorAll('.color-filter-button');
+
+		// Intensity
 	const intensityRangeInput = document.getElementById('screenFilterIntensity');
 	const intensityRangeCounter = document.querySelector('.intensity-range-counter');
 	
+	// Darkmode filters
+	const darkModeButton = document.querySelector('#darkModeButton');
+
+		// Contrast
 	const contrastRangeInput = document.getElementById('darkModeContrastRange');
 	const contrastRangeCounter = document.querySelector('.contrast-range-counter');
 	
+		// Brightness
 	const brightnessRangeInput = document.getElementById('darkModeBrightnessRange');
 	const brightnessRangeCounter = document.querySelector('.brightness-range-counter');
 	
+		// Grayscale
 	const grayscaleRangeInput = document.getElementById('darkModeGrayScaleRange');
 	const grayscaleRangeCounter = document.querySelector('.grayscale-range-counter');
-	
-	const colorButtonList = document.querySelectorAll('.color-filter-button');
-	const allRangeInputs = document.querySelectorAll('.screenFilterRange');
+
+	// Screenfilters tab and darkmode tab
 	const allModeTabs = document.querySelectorAll('.filter-mode-button');
+
+	// All processed buttons
+
+	const allProcessedButtons = document.querySelectorAll('.button');
+
+	// All screenfilter buttons
 	const allScreenFilterTabs = document.querySelectorAll('.screen-filter-type-button');
-  	const allStarsButton = document.querySelectorAll('.rating-form-star');
+
+	// All range input
+	const allRangeInputs = document.querySelectorAll('.screenFilterRange');
+
+	// Rate
+	const allStarsButton = document.querySelectorAll('.rating-form-star');
 	
-	const screenFilterColorButton = document.querySelector('#screenFilterColorButton');
-	const screenFilterShadeButton = document.querySelector('#screenFilterShadeButton');
-	const screenFilterBlueLightButton = document.querySelector('#screenFilterBlueLightButton');
-	
-	const screenFilterButton = document.querySelector('#screenFiltersButton');
-	const darkModeButton = document.querySelector('#darkModeButton');
+	// Shutdown
   	const shutdownButton = document.querySelector('.shutdown-button');
-	
-	let shadeSeparateInput = 0;
-	let blueLightSeparateInput = 0;
-	let colorSeparateInput = 0;
+
+	// ======= Button processing =======
+
+	allProcessedButtons.forEach(element => {
+		element.addEventListener('click', async function() {
+
+		});
+	})
+
+	// Определить что мы делаем с промисами. Отправка уже асинхронная. Если не будем
+	// работать с промисами, то нет смысла городить их. 
+	// Как вариант, отправлять повторно при неуспехе?
+
+	function sendToBackground (type, data) {
+		return new Promise((resolve) => {
+    		chrome.runtime.sendMessage({ type, data }, (response) => {
+      			resolve(response);
+    		});
+  		});
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	// Первый запуск 
   	intensityRangeInput.addEventListener('mousedown', () => {
@@ -52,11 +107,13 @@ document.addEventListener('DOMContentLoaded', () => {
     	}
   	});
 
+
+
   allScreenFilterTabs.forEach(element => {
     element.addEventListener('click', function() {
       	const settingsMap = {
-        	'screenFilterShadeButton': { key: 'shade', defaultValue: 50, varName: 'shadeSeparateInput' },
-        	'screenFilterBlueLightButton': { key: 'blueLight', defaultValue: 50, varName: 'blueLightSeparateInput' },
+        	'screenFilterShadeButton': { key: 'shade', defaultValue: 50, varName: 'shadeIntensity' },
+        	'screenFilterBlueLightButton': { key: 'blueLight', defaultValue: 50, varName: 'blueLightIntensity' },
         	'screenFilterColorButton': { key: 'colorIntensity', defaultValue: 50, varName: 'colorIntensity' }
     	};
 
@@ -157,9 +214,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	function separateInput() {
 		const valueMap = {
-			'screenFilterShadeButton': shadeSeparateInput,
-			'screenFilterBlueLightButton': blueLightSeparateInput,
-			'screenFilterColorButton': colorSeparateInput
+			'screenFilterShadeButton': shadeIntensity,
+			'screenFilterBlueLightButton': blueLightIntensity,
+			'screenFilterColorButton': colorIntensity
 		};
 
 		const buttonId = determineCheckedButtonId( allScreenFilterTabs );
@@ -208,18 +265,18 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (currentTab) {
 			const tabHandlers = {
 				'screenFilterShadeButton': () => {
-					shadeSeparateInput = intensityRangeInput.value;
-					settings.shade = shadeSeparateInput;
+					shadeIntensity = intensityRangeInput.value;
+					settings.shade = shadeIntensity;
 					settings.currentTab = 'shade';
 				},
 				'screenFilterBlueLightButton': () => {
-					blueLightSeparateInput = intensityRangeInput.value;
-					settings.blueLight = blueLightSeparateInput;
+					blueLightIntensity = intensityRangeInput.value;
+					settings.blueLight = blueLightIntensity;
 					settings.currentTab = 'blueLight';
 				},
 				'screenFilterColorButton': () => {
-					colorSeparateInput = intensityRangeInput.value;
-					settings.colorIntensity = colorSeparateInput;
+					colorIntensity = intensityRangeInput.value;
+					settings.colorIntensity = colorIntensity;
 					settings.currentTab = 'color';
 				}
 			};
@@ -244,9 +301,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			['blueLight', 'colorIntensity', 'shade', 'brightness', 'contrast', 'grayscale', 'color', 'currentTab', 'currentMode', 'rollup', 'ratingStar'], 
 			function(data) {
 				// Установка значений для раздельных фильтров
-				blueLightSeparateInput = data.blueLight || 0;
-				colorSeparateInput = data.colorIntensity || 0;
-				shadeSeparateInput = data.shade || 0;
+				blueLightIntensity = data.blueLight || 0;
+				colorIntensity = data.colorIntensity || 0;
+				shadeIntensity = data.shade || 0;
 
 				// Установка активного режима
 				if (data.currentMode == 'darkMode') {
@@ -260,15 +317,15 @@ document.addEventListener('DOMContentLoaded', () => {
 				switch (data.currentTab) {
 					case 'shade':
 						screenFilterShadeButton.checked = true;
-						intensityRangeInput.value = shadeSeparateInput;
+						intensityRangeInput.value = shadeIntensity;
 						break;
 					case 'blueLight':
 						screenFilterBlueLightButton.checked = true;
-						intensityRangeInput.value = blueLightSeparateInput;
+						intensityRangeInput.value = blueLightIntensity;
 						break;
 					case 'color':
 						screenFilterColorButton.checked = true;
-						intensityRangeInput.value = colorSeparateInput;
+						intensityRangeInput.value = colorIntensity;
 						showColorSetting();
 						break;
 				}
@@ -484,15 +541,15 @@ document.addEventListener('DOMContentLoaded', () => {
 				switch (data.currentTab) {
 				    case 'shade':
 				        screenFilterShadeButton.checked = true;
-				        intensityRangeInput.value = shadeSeparateInput;
+				        intensityRangeInput.value = shadeIntensity;
 				      break;
 				  case 'blueLight':
 				        screenFilterBlueLightButton.checked = true;
-				        intensityRangeInput.value = blueLightSeparateInput;
+				        intensityRangeInput.value = blueLightIntensity;
 				    break;
 				  case 'color':
 				      screenFilterColorButton.checked = true;
-				      intensityRangeInput.value = colorSeparateInput;
+				      intensityRangeInput.value = colorIntensity;
 				      showColorSetting();
 				    break;
 				}
